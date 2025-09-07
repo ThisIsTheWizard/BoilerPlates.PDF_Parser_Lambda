@@ -1,0 +1,69 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: AWS SAM template for wizard-pdf-parser-service
+
+Globals:
+  Function:
+    Runtime: nodejs22.x
+    Timeout: 300
+    MemorySize: 128
+    Tracing: Active
+    Environment:
+      Variables:
+        AWS_ACCESS_KEY_ID: !Ref AWS_ACCESS_KEY_ID
+        AWS_SECRET_ACCESS_KEY: !Ref AWS_SECRET_ACCESS_KEY
+        AWS_REGION: !Ref AWS_REGION
+        AWS_S3_BUCKET: !Ref Bucket
+
+Parameters:
+  AWS_ACCESS_KEY_ID:
+    Description: The name of the S3 bucket where the parsed PDF data will be stored.
+    Type: String
+  AWS_SECRET_ACCESS_KEY:
+    Description: The name of the S3 bucket where the parsed PDF data will be stored.
+    Type: String
+  AWS_REGION:
+    Description: The name of the S3 bucket where the parsed PDF data will be stored.
+    Type: String
+  Bucket:
+    Description: The name of the S3 bucket where the parsed PDF data will be stored.
+    Type: String
+
+Resources:
+  PDFParserQueue:
+    Type: AWS::SQS::Queue
+    Properties:
+      QueueName: 'wizard-pdf-parser-service-queue'
+      VisibilityTimeout: 300
+
+  PDFParserService:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: build
+      Description: Lambda entrypoint for wizard PDF parser service.
+      FunctionName: 'wizard-pdf-parser-service'
+      Handler: index.handler
+      Timeout: 300
+      Events:
+        PDFParserQueueEvent:
+          Type: SQS
+          Properties:
+            Queue: !GetAtt PDFParserQueue.Arn
+            BatchSize: 1
+      Policies:
+        - Statement:
+            - Effect: Allow
+              Action:
+                - s3:GetObject
+                - s3:PutObject
+              Resource:
+                - !Sub 'arn:aws:s3:::${Bucket}/*'
+
+Outputs:
+  PDFParserQueue:
+    Description: 'The ARN of the PDF Parser SQS queue.'
+    Value: !GetAtt PDFParserQueue.Arn
+
+  PDFParserService:
+    Description: 'The ARN of the Lambda function responsible for wizard PDF parser service.'
+    Value: !GetAtt PDFParserService.Arn
