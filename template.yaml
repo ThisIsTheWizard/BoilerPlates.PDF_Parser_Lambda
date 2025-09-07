@@ -10,21 +10,9 @@ Globals:
     Tracing: Active
     Environment:
       Variables:
-        AWS_ACCESS_KEY_ID: !Ref AWS_ACCESS_KEY_ID
-        AWS_SECRET_ACCESS_KEY: !Ref AWS_SECRET_ACCESS_KEY
-        AWS_REGION: !Ref AWS_REGION
         AWS_S3_BUCKET: !Ref Bucket
 
 Parameters:
-  AWS_ACCESS_KEY_ID:
-    Description: The name of the S3 bucket where the parsed PDF data will be stored.
-    Type: String
-  AWS_SECRET_ACCESS_KEY:
-    Description: The name of the S3 bucket where the parsed PDF data will be stored.
-    Type: String
-  AWS_REGION:
-    Description: The name of the S3 bucket where the parsed PDF data will be stored.
-    Type: String
   Bucket:
     Description: The name of the S3 bucket where the parsed PDF data will be stored.
     Type: String

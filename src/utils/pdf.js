@@ -15,7 +15,7 @@ export const parsePDFBuffer = async (pdfBuffer) => {
       version: data.version
     }
   } catch (error) {
-    console.error('Error parsing PDF:', error)
+    console.error('❌ [PDF-PARSER] Error parsing PDF 💥', error)
     throw error
   }
 }
